@@ -1,0 +1,369 @@
+
+<div class="page-container settings-page">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">
+                Manage your account, notifications, privacy and application preferences.
+            </p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+
+        <!-- Settings Navigation -->
+        <aside class="card settings-navigation">
+            <h3>Preferences</h3>
+
+            @for (tab of tabs; track tab) {
+            <button
+                    type="button"
+                    class="settings-nav-item"
+                    [class.active]="activeTab === tab"
+                    (click)="setTab(tab)">
+
+          <span>
+            @switch (tab) {
+              @case ('Account') { 👤 }
+              @case ('Notifications') { 🔔 }
+              @case ('Privacy') { 🔒 }
+              @case ('Appearance') { 🎨 }
+            }
+          </span>
+
+                {{ tab }}
+            </button>
+            }
+        </aside>
+
+        <!-- Settings Content -->
+        <section class="card settings-content">
+
+            @if (activeTab === 'Account') {
+            <div class="settings-section-header">
+                <div>
+                    <h2>Account Settings</h2>
+                    <p>Manage your personal account information.</p>
+                </div>
+            </div>
+
+            <div class="settings-form-grid">
+
+                <div class="form-group">
+                    <label>First Name *</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="account.firstName" name="firstName"
+                           placeholder="Enter first name" />
+                </div>
+
+                <div class="form-group">
+                    <label>Last Name *</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="account.lastName" name="lastName"
+                           placeholder="Enter last name" />
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input class="form-control" type="email"
+                           [(ngModel)]="account.email" name="email"
+                           placeholder="Enter email address" />
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input class="form-control" type="tel"
+                           [(ngModel)]="account.phone" name="phone"
+                           placeholder="Enter phone number" />
+                </div>
+
+                <div class="form-group">
+                    <label>Timezone</label>
+                    <select class="form-control"
+                            [(ngModel)]="account.timezone" name="timezone">
+                        <option value="Asia/Karachi">Pakistan Standard Time (UTC+5)</option>
+                        <option value="Asia/Dubai">Gulf Standard Time (UTC+4)</option>
+                        <option value="Europe/London">London</option>
+                        <option value="Europe/Berlin">Central European Time</option>
+                        <option value="America/New_York">Eastern Time</option>
+                        <option value="America/Los_Angeles">Pacific Time</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Language</label>
+                    <select class="form-control"
+                            [(ngModel)]="account.language" name="language">
+                        <option value="English">English</option>
+                        <option value="Urdu">Urdu</option>
+                    </select>
+                </div>
+
+            </div>
+            }
+
+            @if (activeTab === 'Notifications') {
+            <div class="settings-section-header">
+                <div>
+                    <h2>Notification Preferences</h2>
+                    <p>Choose which updates you want to receive.</p>
+                </div>
+            </div>
+
+            <div class="settings-option-list">
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Job Matches</h4>
+                        <p>Get notified when new jobs match your profile.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.jobMatches"
+                               name="jobMatches" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Freelance Opportunities</h4>
+                        <p>Receive alerts for relevant freelance projects.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.freelanceMatches"
+                               name="freelanceMatches" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Application Updates</h4>
+                        <p>Know when an application status changes.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.applicationUpdates"
+                               name="applicationUpdates" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Interview Reminders</h4>
+                        <p>Receive reminders about upcoming interviews.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.interviewReminders"
+                               name="interviewReminders" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Weekly Digest</h4>
+                        <p>Receive a weekly summary of your career activity.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.weeklyDigest"
+                               name="weeklyDigest" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Product Announcements</h4>
+                        <p>Receive updates about new platform features.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.productAnnouncements"
+                               name="productAnnouncements" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <h3>Notification Channels</h3>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Email Notifications</h4>
+                        <p>Receive notifications through email.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.emailNotifications"
+                               name="emailNotifications" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>In-App Notifications</h4>
+                        <p>Receive notifications inside the platform.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="notifications.inAppNotifications"
+                               name="inAppNotifications" />
+                        <span></span>
+                    </label>
+                </div>
+
+            </div>
+            }
+
+            @if (activeTab === 'Privacy') {
+            <div class="settings-section-header">
+                <div>
+                    <h2>Privacy Settings</h2>
+                    <p>Control how your professional information is shared.</p>
+                </div>
+            </div>
+
+            <div class="form-group settings-visibility-field">
+                <label>Profile Visibility</label>
+                <select class="form-control"
+                        [(ngModel)]="privacy.profileVisibility"
+                        name="profileVisibility">
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                    <option value="Employers Only">Employers Only</option>
+                </select>
+                <small>Choose who can view your professional profile.</small>
+            </div>
+
+            <div class="settings-option-list">
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Show Email Address</h4>
+                        <p>Allow approved profile visitors to see your email.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="privacy.showEmail" name="showEmail" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Show Phone Number</h4>
+                        <p>Allow approved profile visitors to see your phone number.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="privacy.showPhone" name="showPhone" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Allow Recruiter Contact</h4>
+                        <p>Allow recruiters to contact you about opportunities.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="privacy.allowRecruiterContact"
+                               name="allowRecruiterContact" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Resume Visibility</h4>
+                        <p>Allow recruiters to access your primary resume.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="privacy.showResume" name="showResume" />
+                        <span></span>
+                    </label>
+                </div>
+
+            </div>
+            }
+
+            @if (activeTab === 'Appearance') {
+            <div class="settings-section-header">
+                <div>
+                    <h2>Appearance Settings</h2>
+                    <p>Customize how the application interface behaves.</p>
+                </div>
+            </div>
+
+            <div class="settings-option-list">
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Compact Mode</h4>
+                        <p>Use tighter spacing to display more content.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="appearance.compactMode"
+                               name="compactMode" />
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="settings-option">
+                    <div>
+                        <h4>Interface Animations</h4>
+                        <p>Enable or disable interface animations.</p>
+                    </div>
+                    <label class="settings-toggle">
+                        <input type="checkbox"
+                               [(ngModel)]="appearance.showAnimations"
+                               name="showAnimations" />
+                        <span></span>
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="settings-appearance-note">
+                These are preference controls only. Applying compact mode and
+                animation changes to the entire application will be implemented later.
+            </div>
+            }
+
+            <!-- Save and Reset -->
+            <div class="settings-footer">
+
+                <div class="settings-save-message" aria-live="polite">
+                    {{ saveMessage }}
+                </div>
+
+                <div class="settings-footer-actions">
+                    <button type="button" class="btn-secondary"
+                            (click)="resetCurrentSection()">
+                        Reset
+                    </button>
+
+                    <button type="button" class="btn-primary"
+                            (click)="saveSettings()">
+                        Save Changes
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+</div>

@@ -1,0 +1,190 @@
+
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Resume Manager</h1>
+            <p class="page-subtitle">
+                Upload and manage the resumes you use for job applications.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid resume-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div>
+                <p>Total Resumes</p>
+                <h2>{{ totalResumes }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">★</div>
+            <div>
+                <p>Primary Resume</p>
+                <h2>{{ primaryResume ? 'Selected' : 'Not Set' }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">⇧</div>
+            <div>
+                <p>Storage Used</p>
+                <h2>{{ formatFileSize(totalStorageUsed) }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Upload Section -->
+    <section class="card resume-upload-card">
+
+        <div class="resume-upload-content">
+            <div class="resume-upload-icon">⇧</div>
+
+            <h2>Upload Your Resume</h2>
+
+            <p>
+                Add your latest CV or resume to your career profile.
+            </p>
+
+            <label for="resumeFile" class="resume-upload-button">
+                + Choose Resume
+            </label>
+
+            <input
+                    id="resumeFile"
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    (change)="onFileSelected($event)"
+                    hidden
+            />
+
+            <span class="resume-upload-hint">
+        Supported formats: PDF, DOC, DOCX · Maximum size: 10 MB
+      </span>
+        </div>
+
+        @if (errorMessage) {
+        <div class="resume-message error-message">
+            {{ errorMessage }}
+        </div>
+        }
+
+        @if (successMessage) {
+        <div class="resume-message success-message">
+            {{ successMessage }}
+        </div>
+        }
+
+    </section>
+
+    <!-- Resume List -->
+    <section class="card resume-list-card">
+
+        <div class="section-heading">
+            <div>
+                <h2>My Resumes</h2>
+                <p>Manage your uploaded career documents.</p>
+            </div>
+
+            <span class="resume-count">{{ totalResumes }} files</span>
+        </div>
+
+        @if (resumes.length === 0) {
+
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No resumes uploaded</h3>
+            <p>
+                Upload your first resume to start managing your career documents.
+            </p>
+        </div>
+
+        } @else {
+
+        <div class="resume-list">
+
+            @for (resume of resumes; track resume.id) {
+
+            <article class="resume-item">
+
+                <div class="resume-file-icon"
+                     [class.pdf-icon]="getFileType(resume.name) === 'PDF'">
+                    {{ getFileType(resume.name) }}
+                </div>
+
+                <div class="resume-information">
+
+                    <div class="resume-name-row">
+                        <h3>{{ resume.name }}</h3>
+
+                        @if (resume.isPrimary) {
+                        <span class="primary-resume-badge">
+                    Primary
+                  </span>
+                        }
+                    </div>
+
+                    <p>
+                        {{ formatFileSize(resume.size) }}
+                        <span>·</span>
+                        Added {{ resume.uploadedAt | date:'mediumDate' }}
+                    </p>
+
+                </div>
+
+                <div class="resume-actions">
+
+                    @if (!resume.isPrimary) {
+                    <button
+                            type="button"
+                            class="resume-secondary-action"
+                            (click)="setPrimary(resume.id)"
+                    >
+                        Set Primary
+                    </button>
+                    }
+
+                    <button
+                            type="button"
+                            class="icon-action"
+                            title="Download resume"
+                            (click)="downloadResume(resume)"
+                    >
+                        ↓
+                    </button>
+
+                    <button
+                            type="button"
+                            class="icon-action delete-action"
+                            title="Delete resume"
+                            (click)="deleteResume(resume.id)"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+            </article>
+
+            }
+
+        </div>
+
+        }
+
+    </section>
+
+    <div class="resume-information-note">
+        <span>ⓘ</span>
+        <p>
+            Your uploaded resumes are currently stored temporarily in browser memory.
+            Permanent cloud storage and backend integration will be added in a later milestone.
+        </p>
+    </div>
+
+</div>

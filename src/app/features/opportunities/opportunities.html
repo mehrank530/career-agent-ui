@@ -1,0 +1,238 @@
+
+<div class="page-container opportunities-page">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Job Opportunities</h1>
+            <p class="page-subtitle">
+                Discover opportunities that match your skills and career goals.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="job-stats-grid">
+        <div class="card job-stat-card">
+            <div class="job-stat-icon">💼</div>
+            <div>
+                <h3>{{ jobs.length }}</h3>
+                <p>Total Opportunities</p>
+            </div>
+        </div>
+
+        <div class="card job-stat-card">
+            <div class="job-stat-icon">🌍</div>
+            <div>
+                <h3>{{ remoteJobsCount }}</h3>
+                <p>Remote Jobs</p>
+            </div>
+        </div>
+
+        <div class="card job-stat-card">
+            <div class="job-stat-icon">🔖</div>
+            <div>
+                <h3>{{ savedJobsCount }}</h3>
+                <p>Saved Jobs</p>
+            </div>
+        </div>
+
+        <div class="card job-stat-card">
+            <div class="job-stat-icon">🆕</div>
+            <div>
+                <h3>{{ recentJobsCount }}</h3>
+                <p>Posted This Week</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <section class="card job-search-card">
+        <div class="job-search-input">
+            <span>🔍</span>
+            <input
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    placeholder="Search job title, company or skill..."
+                    name="searchTerm"
+            />
+        </div>
+
+        <div class="job-filter-grid">
+            <select [(ngModel)]="selectedLocation" name="location">
+                <option value="All">All Locations</option>
+                @for (location of locations; track location) {
+                <option [value]="location">{{ location }}</option>
+                }
+            </select>
+
+            <select [(ngModel)]="selectedWorkMode" name="workMode">
+                <option value="All">All Work Modes</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+            </select>
+
+            <select [(ngModel)]="selectedEmploymentType" name="employmentType">
+                <option value="All">All Employment Types</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Internship">Internship</option>
+                <option value="Freelance">Freelance</option>
+            </select>
+
+            <select [(ngModel)]="selectedIndustry" name="industry">
+                <option value="All">All Industries</option>
+                @for (industry of industries; track industry) {
+                <option [value]="industry">{{ industry }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="job-filter-footer">
+            <span>{{ filteredJobs.length }} opportunities found</span>
+            <button type="button" class="text-button" (click)="clearFilters()">
+                Clear filters
+            </button>
+        </div>
+    </section>
+
+    <!-- Demo Data Notice -->
+    <div class="job-demo-notice">
+        <span>ℹ️</span>
+        <p>
+            Showing sample job opportunities for demonstration.
+            Live job listings and external job-source integrations will be added later.
+        </p>
+    </div>
+
+    <!-- Job Listings -->
+    <div class="job-list-heading">
+        <h2>Available Opportunities</h2>
+        <span>Sorted by recent posting</span>
+    </div>
+
+    <div class="job-list">
+        @for (job of filteredJobs; track job.id) {
+        <article class="card job-card">
+
+            <div class="job-card-top">
+                <div class="job-company-avatar">
+                    {{ job.company.charAt(0) }}
+                </div>
+
+                <div class="job-main-information">
+                    <h3>{{ job.title }}</h3>
+                    <p class="job-company-name">{{ job.company }}</p>
+
+                    <div class="job-meta">
+                        <span>📍 {{ job.location }}</span>
+                        <span>💼 {{ job.employmentType }}</span>
+                        <span>🕒 {{ job.experience }}</span>
+                    </div>
+                </div>
+
+                <button
+                        type="button"
+                        class="save-job-button"
+                        [class.saved]="job.isSaved"
+                        (click)="toggleSave(job)"
+                        [attr.aria-label]="job.isSaved ? 'Unsave job' : 'Save job'">
+                    {{ job.isSaved ? '★' : '☆' }}
+                </button>
+            </div>
+
+            <div class="job-badges">
+                <span class="job-badge remote-badge">{{ job.workMode }}</span>
+                <span class="job-badge employment-badge">{{ job.industry }}</span>
+            </div>
+
+            <p class="job-description">{{ job.description }}</p>
+
+            <div class="job-skills">
+                @for (skill of job.skills; track skill) {
+                <span>{{ skill }}</span>
+                }
+            </div>
+
+            <div class="job-card-footer">
+                <div>
+                    <strong class="job-salary">{{ job.salary }}</strong>
+                    <span class="job-posted">
+              Posted {{ job.postedAt | date:'mediumDate' }}
+            </span>
+                </div>
+
+                <div class="job-card-actions">
+                    <button type="button" class="btn-secondary"
+                            (click)="openJobDetails(job)">
+                        View Details
+                    </button>
+                    <button type="button" class="btn-primary"
+                            (click)="applyForJob(job)">
+                        Apply Now
+                    </button>
+                </div>
+            </div>
+
+        </article>
+        }
+
+        @if (filteredJobs.length === 0) {
+        <div class="card job-empty-state">
+            <div>🔎</div>
+            <h3>No opportunities found</h3>
+            <p>Try changing your search terms or filters.</p>
+            <button type="button" class="btn-primary" (click)="clearFilters()">
+                Clear Filters
+            </button>
+        </div>
+        }
+    </div>
+
+    <!-- Job Details Modal -->
+    @if (selectedJob) {
+    <div class="job-modal-backdrop" (click)="closeJobDetails()">
+        <section class="job-modal card" (click)="$event.stopPropagation()">
+
+            <button type="button" class="job-modal-close"
+                    (click)="closeJobDetails()">×</button>
+
+            <div class="job-company-avatar modal-avatar">
+                {{ selectedJob.company.charAt(0) }}
+            </div>
+
+            <h2>{{ selectedJob.title }}</h2>
+            <p class="job-company-name">{{ selectedJob.company }}</p>
+
+            <div class="job-modal-information">
+                <p><strong>Location:</strong> {{ selectedJob.location }}</p>
+                <p><strong>Work Mode:</strong> {{ selectedJob.workMode }}</p>
+                <p><strong>Employment:</strong> {{ selectedJob.employmentType }}</p>
+                <p><strong>Experience:</strong> {{ selectedJob.experience }}</p>
+                <p><strong>Salary:</strong> {{ selectedJob.salary }}</p>
+                <p><strong>Industry:</strong> {{ selectedJob.industry }}</p>
+            </div>
+
+            <h3>Job Description</h3>
+            <p class="job-description">{{ selectedJob.description }}</p>
+
+            <h3>Required Skills</h3>
+            <div class="job-skills">
+                @for (skill of selectedJob.skills; track skill) {
+                <span>{{ skill }}</span>
+                }
+            </div>
+
+            <div class="job-modal-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="closeJobDetails()">Close</button>
+                <button type="button" class="btn-primary"
+                        (click)="applyForJob(selectedJob)">Apply Now</button>
+            </div>
+
+        </section>
+    </div>
+    }
+
+</div>

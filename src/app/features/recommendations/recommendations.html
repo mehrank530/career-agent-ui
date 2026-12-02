@@ -1,0 +1,282 @@
+
+<div class="page-container recommendations-page">
+
+    <div class="page-header recommendation-header">
+        <div>
+            <h1 class="page-title">AI Recommendations</h1>
+            <p class="page-subtitle">
+                Discover opportunities and skills aligned with your career goals.
+            </p>
+        </div>
+
+        <button type="button" class="btn-primary recommendation-refresh"
+                (click)="refreshRecommendations()">
+            ↻ Refresh Recommendations
+        </button>
+    </div>
+
+    <!-- Demo Notice -->
+    <div class="recommendation-demo-notice">
+        <span>ℹ️</span>
+        <p>
+            These recommendations use demonstration data and predefined match scores.
+            AI-powered personalized matching will be integrated later.
+        </p>
+    </div>
+
+    <!-- Summary -->
+    <div class="recommendation-stats-grid">
+
+        <div class="card recommendation-stat-card">
+            <div class="recommendation-stat-icon">✨</div>
+            <div>
+                <h3>{{ totalRecommendations }}</h3>
+                <p>Total Recommendations</p>
+            </div>
+        </div>
+
+        <div class="card recommendation-stat-card">
+            <div class="recommendation-stat-icon">💼</div>
+            <div>
+                <h3>{{ jobRecommendations }}</h3>
+                <p>Job Matches</p>
+            </div>
+        </div>
+
+        <div class="card recommendation-stat-card">
+            <div class="recommendation-stat-icon">📁</div>
+            <div>
+                <h3>{{ freelanceRecommendations }}</h3>
+                <p>Freelance Matches</p>
+            </div>
+        </div>
+
+        <div class="card recommendation-stat-card">
+            <div class="recommendation-stat-icon">🎯</div>
+            <div>
+                <h3>{{ averageMatchScore }}%</h3>
+                <p>Average Match Score</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recommendations -->
+    <section class="recommendation-section">
+
+        <div class="recommendation-section-heading">
+            <div>
+                <h2>Recommended For You</h2>
+                <p>Opportunities and suggestions based on your career direction.</p>
+            </div>
+        </div>
+
+        <div class="recommendation-filters">
+            <button type="button"
+                    [class.active]="activeFilter === 'All'"
+                    (click)="setFilter('All')">All</button>
+
+            <button type="button"
+                    [class.active]="activeFilter === 'Job'"
+                    (click)="setFilter('Job')">Jobs</button>
+
+            <button type="button"
+                    [class.active]="activeFilter === 'Freelance'"
+                    (click)="setFilter('Freelance')">Freelance</button>
+
+            <button type="button"
+                    [class.active]="activeFilter === 'Skill'"
+                    (click)="setFilter('Skill')">Skills</button>
+
+            <button type="button"
+                    [class.active]="activeFilter === 'Career'"
+                    (click)="setFilter('Career')">Career Growth</button>
+        </div>
+
+        <div class="recommendation-list">
+
+            @for (item of filteredRecommendations; track item.id) {
+            <article class="card recommendation-card">
+
+                <div class="recommendation-card-top">
+                    <div class="recommendation-type-icon">
+                        @if (item.type === 'Job') { 💼 }
+                        @else if (item.type === 'Freelance') { 📁 }
+                        @else if (item.type === 'Skill') { 🎓 }
+                        @else { 🚀 }
+                    </div>
+
+                    <div class="recommendation-main">
+                        <div class="recommendation-title-row">
+                            <h3>{{ item.title }}</h3>
+
+                            <span class="recommendation-type-badge">
+                  {{ item.type }}
+                </span>
+                        </div>
+
+                        <p class="recommendation-organization">
+                            {{ item.organization }}
+                        </p>
+
+                        <span class="recommendation-category">
+                {{ item.category }}
+              </span>
+                    </div>
+
+                    <button type="button"
+                            class="recommendation-save-button"
+                            [class.saved]="item.isSaved"
+                            (click)="toggleSave(item)">
+                        {{ item.isSaved ? '★' : '☆' }}
+                    </button>
+                </div>
+
+                <p class="recommendation-description">
+                    {{ item.description }}
+                </p>
+
+                <div class="recommendation-skills">
+                    @for (skill of item.skills; track skill) {
+                    <span>{{ skill }}</span>
+                    }
+                </div>
+
+                <div class="recommendation-reason">
+                    <strong>Why this recommendation?</strong>
+                    <p>{{ item.reason }}</p>
+                </div>
+
+                <div class="recommendation-card-footer">
+
+                    <div class="recommendation-match">
+                        <span>Match Score</span>
+                        <strong [class]="getMatchClass(item.matchScore)">
+                            {{ item.matchScore }}%
+                        </strong>
+                    </div>
+
+                    <button type="button" class="btn-primary"
+                            (click)="exploreRecommendation(item)">
+                        {{ item.actionLabel }}
+                    </button>
+
+                </div>
+
+            </article>
+            }
+
+            @if (filteredRecommendations.length === 0) {
+            <div class="card recommendation-empty">
+                <h3>No recommendations available</h3>
+                <p>There are currently no recommendations in this category.</p>
+            </div>
+            }
+
+        </div>
+    </section>
+
+    <!-- Skill Gap Analysis -->
+    <section class="card skill-gap-section">
+
+        <div class="recommendation-section-heading">
+            <div>
+                <h2>Skill Gap Analysis</h2>
+                <p>
+                    Identify skills that could improve your career opportunities.
+                </p>
+            </div>
+        </div>
+
+        <div class="skill-gap-list">
+
+            @for (gap of skillGaps; track gap.name) {
+            <div class="skill-gap-item">
+
+                <div class="skill-gap-top">
+                    <div>
+                        <h3>{{ gap.name }}</h3>
+                        <span [class]="getImportanceClass(gap.importance)">
+                {{ gap.importance }} Priority
+              </span>
+                    </div>
+
+                    <strong>{{ gap.currentLevel }}%</strong>
+                </div>
+
+                <div class="skill-progress-track">
+                    <div class="skill-progress-current"
+                         [style.width.%]="gap.currentLevel">
+                    </div>
+                </div>
+
+                <div class="skill-gap-bottom">
+                    <span>Current Level</span>
+                    <span>Target: {{ gap.targetLevel }}%</span>
+                </div>
+
+            </div>
+            }
+
+        </div>
+
+        <div class="skill-gap-note">
+            <span>💡</span>
+            <p>
+                Improving these skills may help you qualify for a wider range of roles.
+                These levels are illustrative demo values, not an assessment of your actual skills.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Details Modal -->
+    @if (selectedRecommendation) {
+    <div class="recommendation-modal-backdrop"
+         (click)="closeDetails()">
+
+        <section class="card recommendation-modal"
+                 (click)="$event.stopPropagation()">
+
+            <button type="button" class="recommendation-modal-close"
+                    (click)="closeDetails()">×</button>
+
+            <span class="recommendation-type-badge">
+          {{ selectedRecommendation.type }}
+        </span>
+
+            <h2>{{ selectedRecommendation.title }}</h2>
+            <p class="recommendation-organization">
+                {{ selectedRecommendation.organization }}
+            </p>
+
+            <div class="recommendation-modal-match">
+                <span>Match Score</span>
+                <strong [class]="getMatchClass(selectedRecommendation.matchScore)">
+                    {{ selectedRecommendation.matchScore }}%
+                </strong>
+            </div>
+
+            <h3>About this recommendation</h3>
+            <p>{{ selectedRecommendation.description }}</p>
+
+            <h3>Why we recommend it</h3>
+            <p>{{ selectedRecommendation.reason }}</p>
+
+            <h3>Related Skills</h3>
+            <div class="recommendation-skills">
+                @for (skill of selectedRecommendation.skills; track skill) {
+                <span>{{ skill }}</span>
+                }
+            </div>
+
+            <div class="recommendation-modal-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="closeDetails()">Close</button>
+            </div>
+
+        </section>
+    </div>
+    }
+
+</div>

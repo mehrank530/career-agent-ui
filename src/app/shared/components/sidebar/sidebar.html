@@ -1,0 +1,51 @@
+
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+        <div class="brand-icon">A</div>
+
+        @if (!collapsed) {
+        <div class="brand-name">
+            <h2>CareerAI</h2>
+            <span>Career & Freelance Agent</span>
+        </div>
+        }
+    </div>
+
+    <div class="sidebar-section-label">
+        @if (!collapsed) {
+        <span>WORKSPACE</span>
+        }
+    </div>
+
+    <nav class="sidebar-navigation">
+
+        @for (item of navigation; track item.route) {
+        <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="sidebar-link"
+                [title]="collapsed ? item.label : ''">
+
+            <span class="nav-icon">{{ item.icon }}</span>
+
+            @if (!collapsed) {
+            <span class="nav-label">{{ item.label }}</span>
+            }
+
+        </a>
+        }
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a routerLink="/settings" class="sidebar-link">
+            <span class="nav-icon">⚙</span>
+            @if (!collapsed) {
+            <span class="nav-label">Settings</span>
+            }
+        </a>
+    </div>
+
+</aside>
