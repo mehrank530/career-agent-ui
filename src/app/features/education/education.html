@@ -1,0 +1,263 @@
+
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Education</h1>
+            <p class="page-subtitle">
+                Manage your academic qualifications and educational background.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid education-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div>
+                <p>Qualifications</p>
+                <h2>{{ totalEducation }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div>
+                <p>Currently Studying</p>
+                <h2>{{ currentStudies }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="education-layout">
+
+        <!-- Add/Edit Form -->
+        <section class="card education-form-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>
+                        {{ editingId !== null ? 'Edit Education' : 'Add Education' }}
+                    </h2>
+                    <p>Enter your academic details.</p>
+                </div>
+            </div>
+
+            <form (ngSubmit)="saveEducation()">
+
+                <div class="form-group">
+                    <label for="degree">Degree / Qualification *</label>
+                    <input
+                            id="degree"
+                            name="degree"
+                            [(ngModel)]="form.degree"
+                            placeholder="e.g. Bachelor of Science"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="institution">Institution *</label>
+                    <input
+                            id="institution"
+                            name="institution"
+                            [(ngModel)]="form.institution"
+                            placeholder="University or institution name"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="fieldOfStudy">Field of Study</label>
+                    <input
+                            id="fieldOfStudy"
+                            name="fieldOfStudy"
+                            [(ngModel)]="form.fieldOfStudy"
+                            placeholder="e.g. Computer Science"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input
+                            id="location"
+                            name="location"
+                            [(ngModel)]="form.location"
+                            placeholder="City, Country"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="grade">Grade / CGPA</label>
+                    <input
+                            id="grade"
+                            name="grade"
+                            [(ngModel)]="form.grade"
+                            placeholder="e.g. 3.5 CGPA or 85%"
+                    />
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date *</label>
+                        <input
+                                id="startDate"
+                                type="month"
+                                name="startDate"
+                                [(ngModel)]="form.startDate"
+                                required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input
+                                id="endDate"
+                                type="month"
+                                name="endDate"
+                                [(ngModel)]="form.endDate"
+                                [disabled]="form.currentlyStudying"
+                        />
+                    </div>
+
+                </div>
+
+                <label class="current-study-checkbox">
+                    <input
+                            type="checkbox"
+                            name="currentlyStudying"
+                            [(ngModel)]="form.currentlyStudying"
+                            (ngModelChange)="form.endDate = $event ? '' : form.endDate"
+                    />
+                    I am currently studying here
+                </label>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea
+                            id="description"
+                            name="description"
+                            rows="4"
+                            [(ngModel)]="form.description"
+                            placeholder="Relevant coursework, achievements or additional details..."
+                    ></textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary">
+                        {{ editingId !== null ? 'Update Education' : '+ Add Education' }}
+                    </button>
+
+                    @if (editingId !== null) {
+                    <button
+                            type="button"
+                            class="btn-secondary"
+                            (click)="resetForm()"
+                    >
+                        Cancel
+                    </button>
+                    }
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Education History -->
+        <section class="card education-list-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Academic History</h2>
+                    <p>{{ totalEducation }} qualifications added</p>
+                </div>
+            </div>
+
+            @if (educations.length === 0) {
+
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <h3>No education added</h3>
+                <p>Add your academic background to your profile.</p>
+            </div>
+
+            } @else {
+
+            <div class="education-timeline">
+
+                @for (item of educations; track item.id) {
+
+                <article class="education-item">
+
+                    <div class="education-marker">▤</div>
+
+                    <div class="education-content">
+
+                        <div class="education-item-header">
+                            <div>
+                                <h3>{{ item.degree }}</h3>
+                                <h4>{{ item.institution }}</h4>
+                            </div>
+
+                            <div class="education-item-actions">
+                                <button
+                                        type="button"
+                                        class="icon-action"
+                                        title="Edit"
+                                        (click)="editEducation(item)"
+                                >✎</button>
+
+                                <button
+                                        type="button"
+                                        class="icon-action delete-action"
+                                        title="Delete"
+                                        (click)="deleteEducation(item.id)"
+                                >×</button>
+                            </div>
+                        </div>
+
+                        @if (item.fieldOfStudy) {
+                        <p class="education-field">{{ item.fieldOfStudy }}</p>
+                        }
+
+                        <p class="education-dates">
+                            {{ formatDate(item.startDate) }} —
+                            {{ item.currentlyStudying ? 'Present' : formatDate(item.endDate) }}
+                        </p>
+
+                        @if (item.currentlyStudying) {
+                        <span class="current-study-badge">Currently Studying</span>
+                        }
+
+                        @if (item.grade) {
+                        <p class="education-grade">Grade: {{ item.grade }}</p>
+                        }
+
+                        @if (item.location) {
+                        <p class="education-location">{{ item.location }}</p>
+                        }
+
+                        @if (item.description) {
+                        <p class="education-description">{{ item.description }}</p>
+                        }
+
+                    </div>
+
+                </article>
+
+                }
+
+            </div>
+
+            }
+
+        </section>
+
+    </div>
+
+</div>

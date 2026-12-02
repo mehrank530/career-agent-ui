@@ -1,0 +1,312 @@
+
+<div class="page-container applications-page">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Applications</h1>
+            <p class="page-subtitle">
+                Track your job applications and freelance proposals in one place.
+            </p>
+        </div>
+
+        <button type="button" class="btn-primary"
+                (click)="openAddForm()">
+            + Add Application
+        </button>
+    </div>
+
+    <!-- Demo Notice -->
+    <div class="application-demo-notice">
+        <span>ℹ️</span>
+        <p>
+            Showing sample application records. These records are currently stored
+            in frontend memory and are not connected to job platforms.
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="application-stats-grid">
+        <div class="card application-stat-card">
+            <div class="application-stat-icon">📁</div>
+            <div>
+                <h3>{{ totalApplications }}</h3>
+                <p>Total Applications</p>
+            </div>
+        </div>
+
+        <div class="card application-stat-card">
+            <div class="application-stat-icon">⏳</div>
+            <div>
+                <h3>{{ activeApplications }}</h3>
+                <p>Active Applications</p>
+            </div>
+        </div>
+
+        <div class="card application-stat-card">
+            <div class="application-stat-icon">🎤</div>
+            <div>
+                <h3>{{ interviewCount }}</h3>
+                <p>Interviews</p>
+            </div>
+        </div>
+
+        <div class="card application-stat-card">
+            <div class="application-stat-icon">🎉</div>
+            <div>
+                <h3>{{ offerCount }}</h3>
+                <p>Offers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <section class="card application-toolbar">
+
+        <div class="application-search">
+            <span>🔍</span>
+            <input
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    name="searchTerm"
+                    placeholder="Search position or organization..."
+            />
+        </div>
+
+        <div class="application-filters">
+            @for (filter of ['All', 'Job', 'Freelance', 'Applied',
+            'Under Review', 'Interview', 'Shortlisted', 'Offer',
+            'Rejected', 'Withdrawn']; track filter) {
+            <button type="button"
+                    [class.active]="activeFilter === filter"
+                    (click)="setFilter(filter)">
+                {{ filter }}
+            </button>
+            }
+        </div>
+
+        <div class="application-result-count">
+            {{ filteredApplications.length }} records found
+        </div>
+
+    </section>
+
+    <!-- Applications List -->
+    <div class="application-list-heading">
+        <h2>Application History</h2>
+        <span>Manage and update your application progress</span>
+    </div>
+
+    <div class="application-list">
+
+        @for (application of filteredApplications; track application.id) {
+        <article class="card application-card">
+
+            <div class="application-card-main">
+
+                <div class="application-company-avatar">
+                    {{ application.organization.charAt(0) }}
+                </div>
+
+                <div class="application-information">
+                    <div class="application-title-row">
+                        <h3>{{ application.title }}</h3>
+                        <span [class]="'application-status ' + getStatusClass(application.status)">
+                {{ application.status }}
+              </span>
+                    </div>
+
+                    <p class="application-organization">
+                        {{ application.organization }}
+                    </p>
+
+                    <div class="application-meta">
+                        <span>{{ application.type }}</span>
+                        <span>Applied {{ application.appliedDate | date:'mediumDate' }}</span>
+                        <span>Updated {{ application.lastUpdated | date:'mediumDate' }}</span>
+                    </div>
+
+                    <p class="application-budget">
+                        {{ application.salaryOrBudget || 'Compensation not specified' }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="application-card-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="viewApplication(application)">
+                    View
+                </button>
+
+                <button type="button" class="btn-secondary"
+                        (click)="editApplication(application)">
+                    Edit
+                </button>
+
+                <button type="button" class="application-delete-button"
+                        (click)="deleteApplication(application.id)">
+                    Delete
+                </button>
+            </div>
+
+        </article>
+        }
+
+        @if (filteredApplications.length === 0) {
+        <div class="card application-empty-state">
+            <div>📭</div>
+            <h3>No applications found</h3>
+            <p>Try another search or add a new application.</p>
+            <button type="button" class="btn-primary"
+                    (click)="openAddForm()">
+                Add Application
+            </button>
+        </div>
+        }
+
+    </div>
+
+    <!-- Add / Edit Modal -->
+    @if (showForm) {
+    <div class="application-modal-backdrop" (click)="closeForm()">
+
+        <section class="card application-modal"
+                 (click)="$event.stopPropagation()">
+
+            <div class="application-modal-header">
+                <div>
+                    <h2>{{ isEditMode ? 'Edit Application' : 'Add Application' }}</h2>
+                    <p>Enter the details of your job application or proposal.</p>
+                </div>
+
+                <button type="button" class="application-modal-close"
+                        (click)="closeForm()">×</button>
+            </div>
+
+            <div class="application-form-grid">
+
+                <div class="form-group">
+                    <label>Position / Project Title *</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="form.title" name="title"
+                           placeholder="e.g. Java Developer" />
+                </div>
+
+                <div class="form-group">
+                    <label>Company / Client *</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="form.organization" name="organization"
+                           placeholder="Enter company or client name" />
+                </div>
+
+                <div class="form-group">
+                    <label>Application Type</label>
+                    <select class="form-control"
+                            [(ngModel)]="form.type" name="type">
+                        <option value="Job">Job</option>
+                        <option value="Freelance">Freelance</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select class="form-control"
+                            [(ngModel)]="form.status" name="status">
+                        @for (status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Applied Date</label>
+                    <input class="form-control" type="date"
+                           [(ngModel)]="form.appliedDate" name="appliedDate" />
+                </div>
+
+                <div class="form-group">
+                    <label>Salary / Project Budget</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="form.salaryOrBudget" name="salaryOrBudget"
+                           placeholder="e.g. $80,000 annually" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Contact Person</label>
+                    <input class="form-control" type="text"
+                           [(ngModel)]="form.contactPerson" name="contactPerson"
+                           placeholder="HR, recruiter or client name" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Notes</label>
+                    <textarea class="form-control" rows="4"
+                              [(ngModel)]="form.notes" name="notes"
+                              placeholder="Add interview details, follow-up reminders or notes...">
+            </textarea>
+                </div>
+
+            </div>
+
+            <div class="application-modal-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="closeForm()">Cancel</button>
+
+                <button type="button" class="btn-primary"
+                        (click)="saveApplication()">
+                    {{ isEditMode ? 'Update Application' : 'Save Application' }}
+                </button>
+            </div>
+
+        </section>
+    </div>
+    }
+
+    <!-- Application Details Modal -->
+    @if (selectedApplication && !showForm) {
+    <div class="application-modal-backdrop"
+         (click)="closeDetails()">
+
+        <section class="card application-modal application-details-modal"
+                 (click)="$event.stopPropagation()">
+
+            <button type="button" class="application-modal-close"
+                    (click)="closeDetails()">×</button>
+
+            <h2>{{ selectedApplication.title }}</h2>
+            <p class="application-organization">
+                {{ selectedApplication.organization }}
+            </p>
+
+            <span [class]="'application-status ' + getStatusClass(selectedApplication.status)">
+          {{ selectedApplication.status }}
+        </span>
+
+            <div class="application-details-grid">
+                <p><strong>Type:</strong> {{ selectedApplication.type }}</p>
+                <p><strong>Applied:</strong> {{ selectedApplication.appliedDate | date:'mediumDate' }}</p>
+                <p><strong>Last Updated:</strong> {{ selectedApplication.lastUpdated | date:'mediumDate' }}</p>
+                <p><strong>Compensation:</strong> {{ selectedApplication.salaryOrBudget || 'Not specified' }}</p>
+                <p><strong>Contact:</strong> {{ selectedApplication.contactPerson || 'Not specified' }}</p>
+            </div>
+
+            <h3>Notes</h3>
+            <p class="application-notes">
+                {{ selectedApplication.notes || 'No notes added.' }}
+            </p>
+
+            <div class="application-modal-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="closeDetails()">Close</button>
+
+                <button type="button" class="btn-primary"
+                        (click)="editApplication(selectedApplication)">
+                    Edit Application
+                </button>
+            </div>
+
+        </section>
+    </div>
+    }
+
+</div>

@@ -1,0 +1,278 @@
+
+<div class="page-container preferences-page">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Career Preferences</h1>
+            <p class="page-subtitle">
+                Tell us what you're looking for so we can find opportunities that match your goals.
+            </p>
+        </div>
+
+        <div class="preference-summary">
+            <span class="summary-number">{{ selectedPreferenceCount }}</span>
+            <span class="summary-label">Selections</span>
+        </div>
+    </div>
+
+    <!-- Job Titles -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">💼</div>
+            <div>
+                <h2>Desired Job Titles</h2>
+                <p>Which roles are you interested in?</p>
+            </div>
+        </div>
+
+        <div class="preference-add-row">
+            <input
+                    type="text"
+                    class="form-control"
+                    placeholder="e.g. Java Developer, Full Stack Engineer"
+                    [(ngModel)]="jobTitleInput"
+                    name="jobTitleInput"
+                    (keyup.enter)="addJobTitle()"
+            />
+            <button type="button" class="btn-primary" (click)="addJobTitle()">
+                + Add
+            </button>
+        </div>
+        @if (preferences.jobTitles.length > 0){
+        <div class="preference-tags">
+            @for (title of preferences.jobTitles; track title) {
+            <span class="preference-tag">
+          {{ title }}
+          <button type="button" aria-label="Remove job title"
+                  (click)="removeJobTitle(title)">×</button>
+        </span>
+            }
+        </div>
+        }
+        @if (preferences.jobTitles.length === 0) {
+        <p class="empty-preference">No job titles added yet.</p>
+        }
+    </section>
+
+    <!-- Employment Type -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">📋</div>
+            <div>
+                <h2>Employment Type</h2>
+                <p>Select the types of employment you would consider.</p>
+            </div>
+        </div>
+
+        <div class="preference-options-grid">
+            @for (type of employmentTypeOptions; track type) {
+            <label class="preference-option">
+                <input
+                        type="checkbox"
+                        [checked]="preferences.employmentTypes.includes(type)"
+                        (change)="toggleEmploymentType(type, $any($event.target).checked)"
+                />
+                <span>{{ type }}</span>
+            </label>
+            }
+        </div>
+    </section>
+
+    <!-- Work Mode -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">🌍</div>
+            <div>
+                <h2>Work Arrangement</h2>
+                <p>Where would you prefer to work?</p>
+            </div>
+        </div>
+
+        <div class="preference-options-grid">
+            @for (mode of workModeOptions; track mode) {
+            <label class="preference-option">
+                <input
+                        type="checkbox"
+                        [checked]="preferences.workModes.includes(mode)"
+                        (change)="toggleWorkMode(mode, $any($event.target).checked)"
+                />
+                <span>{{ mode }}</span>
+            </label>
+            }
+        </div>
+    </section>
+
+    <!-- Locations -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">📍</div>
+            <div>
+                <h2>Preferred Locations</h2>
+                <p>Add cities or countries where you would like to work.</p>
+            </div>
+        </div>
+
+        <div class="preference-add-row">
+            <input
+                    type="text"
+                    class="form-control"
+                    placeholder="e.g. Karachi, Pakistan"
+                    [(ngModel)]="locationInput"
+                    name="locationInput"
+                    (keyup.enter)="addLocation()"
+            />
+            <button type="button" class="btn-primary" (click)="addLocation()">
+                + Add
+            </button>
+        </div>
+
+        @if (preferences.locations.length > 0) {
+        <div class="preference-tags">
+            @for (location of preferences.locations; track location) {
+            <span class="preference-tag">
+          {{ location }}
+          <button type="button" aria-label="Remove location"
+                  (click)="removeLocation(location)">×</button>
+        </span>
+            }
+        </div>
+        }
+        @if (preferences.locations.length === 0) {
+        <p class="empty-preference">No preferred locations added yet.</p>
+        }
+
+        <label class="preference-option relocation-option">
+            <input type="checkbox" [(ngModel)]="preferences.willingToRelocate"
+                   name="willingToRelocate" />
+            <span>I'm willing to relocate for the right opportunity</span>
+        </label>
+    </section>
+
+    <!-- Salary -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">💰</div>
+            <div>
+                <h2>Salary Expectations</h2>
+                <p>Set your expected salary range. This is optional.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Currency</label>
+                <select class="form-control" [(ngModel)]="preferences.salaryCurrency"
+                        name="salaryCurrency">
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="PKR">PKR - Pakistani Rupee</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="CAD">CAD - Canadian Dollar</option>
+                    <option value="AUD">AUD - Australian Dollar</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Minimum Salary (Annual)</label>
+                <input type="number" class="form-control"
+                       [(ngModel)]="preferences.minSalary" name="minSalary"
+                       min="0" placeholder="e.g. 30000" />
+            </div>
+
+            <div class="form-group">
+                <label>Maximum Salary (Annual)</label>
+                <input type="number" class="form-control"
+                       [(ngModel)]="preferences.maxSalary" name="maxSalary"
+                       min="0" placeholder="e.g. 60000" />
+            </div>
+        </div>
+    </section>
+
+    <!-- Industries -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">🏢</div>
+            <div>
+                <h2>Preferred Industries</h2>
+                <p>Select the industries you would like to work in.</p>
+            </div>
+        </div>
+
+        <div class="preference-options-grid">
+            @for (industry of industryOptions; track industry) {
+            <label class="preference-option">
+                <input
+                        type="checkbox"
+                        [checked]="preferences.industries.includes(industry)"
+                        (change)="toggleIndustry(industry, $any($event.target).checked)"
+                />
+                <span>{{ industry }}</span>
+            </label>
+            }
+        </div>
+    </section>
+
+    <!-- Availability -->
+    <section class="card preference-card">
+        <div class="preference-section-heading">
+            <div class="preference-icon">🗓️</div>
+            <div>
+                <h2>Availability</h2>
+                <p>When could you start a new position?</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Notice Period</label>
+            <select class="form-control"
+                    [(ngModel)]="preferences.noticePeriod" name="noticePeriod">
+                <option value="Immediately">Immediately</option>
+                <option value="1 week">1 week</option>
+                <option value="2 weeks">2 weeks</option>
+                <option value="1 month">1 month</option>
+                <option value="2 months">2 months</option>
+                <option value="3 months">3 months</option>
+                <option value="Flexible">Flexible</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea
+                    class="form-control"
+                    rows="4"
+                    placeholder="Share any other preferences or career goals..."
+                    [(ngModel)]="preferences.additionalNotes"
+                    name="additionalNotes">
+      </textarea>
+        </div>
+    </section>
+
+    <!-- Messages -->
+    @if (errorMessage) {
+    <div class="resume-message error-message">{{ errorMessage }}</div>
+    }
+
+    @if (successMessage) {
+    <div class="resume-message success-message">{{ successMessage }}</div>
+    }
+
+    <!-- Actions -->
+    <div class="preference-actions">
+        <button type="button" class="btn-secondary"
+                (click)="resetPreferences()">
+            Reset Preferences
+        </button>
+
+        <button type="button" class="btn-primary"
+                (click)="savePreferences()">
+            Save Preferences
+        </button>
+    </div>
+
+    <p class="preference-footnote">
+        Your preferences are currently held in the frontend session.
+        Permanent storage and job matching will be connected in a later milestone.
+    </p>
+
+</div>

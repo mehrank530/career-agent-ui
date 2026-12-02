@@ -1,0 +1,254 @@
+
+<div class="page-container freelance-page">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Freelance Projects</h1>
+            <p class="page-subtitle">
+                Explore freelance projects, find clients and grow your independent career.
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="freelance-stats-grid">
+        <div class="card freelance-stat-card">
+            <div class="freelance-stat-icon">📁</div>
+            <div>
+                <h3>{{ projects.length }}</h3>
+                <p>Available Projects</p>
+            </div>
+        </div>
+
+        <div class="card freelance-stat-card">
+            <div class="freelance-stat-icon">🔖</div>
+            <div>
+                <h3>{{ savedProjectsCount }}</h3>
+                <p>Saved Projects</p>
+            </div>
+        </div>
+
+        <div class="card freelance-stat-card">
+            <div class="freelance-stat-icon">💰</div>
+            <div>
+                <h3>{{ fixedPriceProjectsCount }}</h3>
+                <p>Fixed Price</p>
+            </div>
+        </div>
+
+        <div class="card freelance-stat-card">
+            <div class="freelance-stat-icon">⏱️</div>
+            <div>
+                <h3>{{ hourlyProjectsCount }}</h3>
+                <p>Hourly Projects</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <section class="card freelance-search-card">
+        <div class="freelance-search-input">
+            <span>🔍</span>
+            <input
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    name="searchTerm"
+                    placeholder="Search projects, clients or skills..."
+            />
+        </div>
+
+        <div class="freelance-filter-grid">
+            <select [(ngModel)]="selectedCategory" name="category">
+                <option value="All">All Categories</option>
+                @for (category of categories; track category) {
+                <option [value]="category">{{ category }}</option>
+                }
+            </select>
+
+            <select [(ngModel)]="selectedBudgetType" name="budgetType">
+                <option value="All">All Budget Types</option>
+                <option value="Fixed Price">Fixed Price</option>
+                <option value="Hourly">Hourly</option>
+            </select>
+
+            <select [(ngModel)]="selectedExperience" name="experience">
+                <option value="All">All Experience Levels</option>
+                <option value="Entry">Entry</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Expert">Expert</option>
+            </select>
+
+            <select [(ngModel)]="selectedDuration" name="duration">
+                <option value="All">All Durations</option>
+                <option value="Less than 1 month">Less than 1 month</option>
+                <option value="1-3 months">1-3 months</option>
+                <option value="3-6 months">3-6 months</option>
+                <option value="More than 6 months">More than 6 months</option>
+            </select>
+        </div>
+
+        <div class="freelance-filter-footer">
+            <span>{{ filteredProjects.length }} projects found</span>
+            <button type="button" class="text-button" (click)="clearFilters()">
+                Clear filters
+            </button>
+        </div>
+    </section>
+
+    <!-- Demo Notice -->
+    <div class="freelance-demo-notice">
+        <span>ℹ️</span>
+        <p>
+            These are sample freelance projects for demonstration.
+            Live project discovery and proposal submission will be integrated later.
+        </p>
+    </div>
+
+    <!-- Project Listings -->
+    <div class="freelance-list-heading">
+        <h2>Explore Projects</h2>
+        <span>Recently posted opportunities</span>
+    </div>
+
+    <div class="freelance-project-list">
+        @for (project of filteredProjects; track project.id) {
+        <article class="card freelance-project-card">
+
+            <div class="freelance-project-top">
+                <div class="client-avatar">
+                    {{ project.client.charAt(0) }}
+                </div>
+
+                <div class="freelance-project-information">
+                    <h3>{{ project.title }}</h3>
+                    <p class="freelance-client-name">{{ project.client }}</p>
+
+                    <div class="freelance-project-meta">
+                        <span>📍 {{ project.location }}</span>
+                        <span>🗓️ {{ project.duration }}</span>
+                        <span>👥 {{ project.proposals }} proposals</span>
+                    </div>
+                </div>
+
+                <button
+                        type="button"
+                        class="freelance-save-button"
+                        [class.saved]="project.isSaved"
+                        (click)="toggleSave(project)"
+                        [attr.aria-label]="project.isSaved ? 'Unsave project' : 'Save project'">
+                    {{ project.isSaved ? '★' : '☆' }}
+                </button>
+            </div>
+
+            <div class="freelance-project-badges">
+          <span class="freelance-badge budget-type-badge">
+            {{ project.budgetType }}
+          </span>
+                <span class="freelance-badge experience-badge">
+            {{ project.experienceLevel }}
+          </span>
+                <span class="freelance-badge category-badge">
+            {{ project.category }}
+          </span>
+            </div>
+
+            <p class="freelance-description">
+                {{ project.description }}
+            </p>
+
+            <div class="freelance-skills">
+                @for (skill of project.skills; track skill) {
+                <span>{{ skill }}</span>
+                }
+            </div>
+
+            <div class="freelance-project-footer">
+                <div>
+                    <strong class="freelance-budget">{{ project.budget }}</strong>
+                    <span class="freelance-posted">
+              Posted {{ project.postedAt | date:'mediumDate' }}
+            </span>
+                </div>
+
+                <div class="freelance-project-actions">
+                    <button type="button" class="btn-secondary"
+                            (click)="openProjectDetails(project)">
+                        View Details
+                    </button>
+
+                    <button type="button" class="btn-primary"
+                            (click)="submitProposal(project)">
+                        Submit Proposal
+                    </button>
+                </div>
+            </div>
+
+        </article>
+        }
+
+        @if (filteredProjects.length === 0) {
+        <div class="card freelance-empty-state">
+            <div>🔎</div>
+            <h3>No projects found</h3>
+            <p>Try adjusting your search or filters.</p>
+            <button type="button" class="btn-primary" (click)="clearFilters()">
+                Clear Filters
+            </button>
+        </div>
+        }
+    </div>
+
+    <!-- Project Details Modal -->
+    @if (selectedProject) {
+    <div class="freelance-modal-backdrop" (click)="closeProjectDetails()">
+
+        <section class="card freelance-modal"
+                 (click)="$event.stopPropagation()">
+
+            <button type="button" class="freelance-modal-close"
+                    (click)="closeProjectDetails()">×</button>
+
+            <div class="client-avatar modal-client-avatar">
+                {{ selectedProject.client.charAt(0) }}
+            </div>
+
+            <h2>{{ selectedProject.title }}</h2>
+            <p class="freelance-client-name">{{ selectedProject.client }}</p>
+
+            <div class="freelance-modal-information">
+                <p><strong>Budget:</strong> {{ selectedProject.budget }}</p>
+                <p><strong>Budget Type:</strong> {{ selectedProject.budgetType }}</p>
+                <p><strong>Category:</strong> {{ selectedProject.category }}</p>
+                <p><strong>Experience:</strong> {{ selectedProject.experienceLevel }}</p>
+                <p><strong>Duration:</strong> {{ selectedProject.duration }}</p>
+                <p><strong>Location:</strong> {{ selectedProject.location }}</p>
+                <p><strong>Proposals:</strong> {{ selectedProject.proposals }}</p>
+            </div>
+
+            <h3>Project Description</h3>
+            <p class="freelance-description">
+                {{ selectedProject.description }}
+            </p>
+
+            <h3>Required Skills</h3>
+            <div class="freelance-skills">
+                @for (skill of selectedProject.skills; track skill) {
+                <span>{{ skill }}</span>
+                }
+            </div>
+
+            <div class="freelance-modal-actions">
+                <button type="button" class="btn-secondary"
+                        (click)="closeProjectDetails()">Close</button>
+
+                <button type="button" class="btn-primary"
+                        (click)="submitProposal(selectedProject)">
+                    Submit Proposal
+                </button>
+            </div>
+
+        </section>
+    </div>
+    }
+
+</div>

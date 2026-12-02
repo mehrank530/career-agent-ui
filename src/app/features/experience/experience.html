@@ -1,0 +1,258 @@
+
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Work Experience</h1>
+            <p class="page-subtitle">
+                Showcase your professional journey and career achievements.
+            </p>
+        </div>
+    </div>
+
+    <div class="stats-grid experience-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div>
+                <p>Work Positions</p>
+                <h2>{{ totalExperience }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div>
+                <p>Current Position</p>
+                <h2>{{ currentPosition ? 'Active' : 'None' }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="experience-layout">
+
+        <!-- Add/Edit Experience -->
+        <section class="card experience-form-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>
+                        {{ editingId !== null ? 'Edit Experience' : 'Add Experience' }}
+                    </h2>
+                    <p>Enter your employment details.</p>
+                </div>
+            </div>
+
+            <form (ngSubmit)="saveExperience()">
+
+                <div class="form-group">
+                    <label for="jobTitle">Job Title *</label>
+                    <input
+                            id="jobTitle"
+                            name="jobTitle"
+                            [(ngModel)]="form.jobTitle"
+                            placeholder="e.g. Software Engineer"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="company">Company *</label>
+                    <input
+                            id="company"
+                            name="company"
+                            [(ngModel)]="form.company"
+                            placeholder="Company name"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input
+                            id="location"
+                            name="location"
+                            [(ngModel)]="form.location"
+                            placeholder="e.g. Karachi, Pakistan"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="employmentType">Employment Type</label>
+                    <select
+                            id="employmentType"
+                            name="employmentType"
+                            [(ngModel)]="form.employmentType"
+                    >
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                        <option>Contract</option>
+                        <option>Internship</option>
+                        <option>Freelance</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date *</label>
+                        <input
+                                id="startDate"
+                                type="month"
+                                name="startDate"
+                                [(ngModel)]="form.startDate"
+                                required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input
+                                id="endDate"
+                                type="month"
+                                name="endDate"
+                                [(ngModel)]="form.endDate"
+                                [disabled]="form.currentlyWorking"
+                        />
+                    </div>
+
+                </div>
+
+                <label class="current-job-checkbox">
+                    <input
+                            type="checkbox"
+                            name="currentlyWorking"
+                            [(ngModel)]="form.currentlyWorking"
+                            (ngModelChange)="form.endDate = $event ? '' : form.endDate"
+                    />
+                    I currently work here
+                </label>
+
+                <div class="form-group">
+                    <label for="description">Responsibilities & Achievements</label>
+                    <textarea
+                            id="description"
+                            name="description"
+                            rows="5"
+                            [(ngModel)]="form.description"
+                            placeholder="Describe your responsibilities, achievements and technologies..."
+                    ></textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary">
+                        {{ editingId !== null ? 'Update Experience' : '+ Add Experience' }}
+                    </button>
+
+                    @if (editingId !== null) {
+                    <button
+                            type="button"
+                            class="btn-secondary"
+                            (click)="resetForm()"
+                    >
+                        Cancel
+                    </button>
+                    }
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Experience Timeline -->
+        <section class="card experience-list-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Professional Journey</h2>
+                    <p>Your employment history and career progression.</p>
+                </div>
+            </div>
+
+            @if (experiences.length === 0) {
+
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <h3>No experience added</h3>
+                <p>Add your work history to build your professional profile.</p>
+            </div>
+
+            } @else {
+
+            <div class="experience-timeline">
+
+                @for (item of experiences; track item.id) {
+
+                <article class="experience-item">
+
+                    <div class="timeline-marker"></div>
+
+                    <div class="experience-content">
+
+                        <div class="experience-item-header">
+                            <div>
+                                <h3>{{ item.jobTitle }}</h3>
+                                <h4>{{ item.company }}</h4>
+                            </div>
+
+                            <div class="experience-item-actions">
+                                <button
+                                        type="button"
+                                        class="icon-action"
+                                        title="Edit"
+                                        (click)="editExperience(item)"
+                                >✎</button>
+
+                                <button
+                                        type="button"
+                                        class="icon-action delete-action"
+                                        title="Delete"
+                                        (click)="deleteExperience(item.id)"
+                                >×</button>
+                            </div>
+                        </div>
+
+                        <div class="experience-meta">
+                            <span>{{ item.employmentType }}</span>
+                            @if (item.location) {
+                            <span>{{ item.location }}</span>
+                            }
+                        </div>
+
+                        <p class="experience-dates">
+                            {{ formatDate(item.startDate) }} —
+                            {{ item.currentlyWorking ? 'Present' : formatDate(item.endDate) }}
+
+                            @if (getDuration(item)) {
+                            <span> · {{ getDuration(item) }}</span>
+                            }
+                        </p>
+
+                        @if (item.currentlyWorking) {
+                        <span class="current-position-badge">Current Position</span>
+                        }
+
+                        @if (item.description) {
+                        <p class="experience-description">
+                            {{ item.description }}
+                        </p>
+                        }
+
+                    </div>
+
+                </article>
+
+                }
+
+            </div>
+
+            }
+
+        </section>
+
+    </div>
+
+</div>

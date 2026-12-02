@@ -1,0 +1,122 @@
+
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">
+                Welcome back! Here's your career overview.
+            </p>
+        </div>
+
+        <button class="btn-primary">
+            + Update Profile
+        </button>
+    </div>
+
+    <section class="stats-grid">
+
+        @for (stat of stats; track stat.title) {
+        <div class="stat-card">
+
+            <div class="stat-card-top">
+                <span class="stat-title">{{ stat.title }}</span>
+
+                <div class="stat-icon" [class]="stat.color">
+                    {{ stat.icon }}
+                </div>
+            </div>
+
+            <h2>{{ stat.value }}</h2>
+
+            <p>{{ stat.change }}</p>
+
+        </div>
+        }
+
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="card profile-completion-card">
+
+            <div class="section-heading">
+                <div>
+                    <h3>Profile Completion</h3>
+                    <p>Build a stronger professional profile</p>
+                </div>
+            </div>
+
+            <div class="completion-content">
+                <div class="completion-circle">
+                    <span>0%</span>
+                </div>
+
+                <div>
+                    <h4>Complete your profile</h4>
+                    <p>
+                        Add your skills, experience and education
+                        to improve your career opportunities.
+                    </p>
+
+                    <button class="btn-primary">
+                        Complete Profile
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card activity-card">
+
+            <h3>Getting Started</h3>
+
+            <p>Start building your career profile.</p>
+
+            <div class="activity-item">
+                <span class="activity-number">01</span>
+                <div>
+                    <strong>Create your profile</strong>
+                    <p>Add your professional information.</p>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <span class="activity-number">02</span>
+                <div>
+                    <strong>Add your skills</strong>
+                    <p>Showcase your technical expertise.</p>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <span class="activity-number">03</span>
+                <div>
+                    <strong>Set career preferences</strong>
+                    <p>Tell us what opportunities you want.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card opportunities-card">
+        <div class="section-heading">
+            <div>
+                <h3>Recommended Opportunities</h3>
+                <p>Opportunities matching your professional interests</p>
+            </div>
+        </div>
+
+        <div class="empty-state">
+            <div class="empty-icon">✦</div>
+            <h4>No recommendations yet</h4>
+            <p>
+                Complete your professional profile to get started.
+            </p>
+        </div>
+
+    </section>
+
+</div>
